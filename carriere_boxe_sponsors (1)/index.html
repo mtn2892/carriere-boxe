@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carrière de Boxe — Simulation</title>
+  <meta name="description" content="Jeu web de simulation de carrière de boxe : crée ton boxeur, entraîne-toi, combats, grimpe au classement !" />
+
+  <!-- ✅ Script AdSense à coller dans <head> sur chaque page -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7232075551777027" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>🥊 Carrière de Boxe</h1>
+    <nav class="tabs" role="tablist" aria-label="Navigation principale">
+      <button class="tab active" data-tab="creation" role="tab" aria-selected="true">Création</button>
+      <button class="tab" data-tab="carriere" role="tab">Carrière</button>
+      <button class="tab" data-tab="entrainement" role="tab">Entraînement</button>
+      <button class="tab" data-tab="sponsors" role="tab">Sponsors</button>
+      <button class="tab" data-tab="combat" role="tab">Combat</button>
+      <button class="tab" data-tab="classements" role="tab">Classements</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Bloc pub (optionnel) -->
+    <section class="ad-container" aria-label="Publicité">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-7232075551777027"
+           data-ad-slot="1234567890"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </section>
+
+    <!-- Création -->
+    <section id="creation" class="panel active" role="tabpanel">
+      <h2>Créer votre boxeur</h2>
+      <form id="createForm" class="card">
+        <div class="grid">
+          <label>Nom
+            <input name="name" type="text" placeholder="Ex. 'Tony Lefèvre'" required />
+          </label>
+
+          <label>Catégorie de poids
+            <select name="weightClass" required>
+              <option value="Légers">Poids légers</option>
+              <option value="Welters">Poids welters</option>
+              <option value="Moyens">Poids moyens</option>
+              <option value="Lourds" selected>Poids lourds</option>
+            </select>
+          </label>
+
+          <label>Style
+            <select name="style" required>
+              <option value="Puncheur">Puncheur</option>
+              <option value="Technicien" selected>Technicien</option>
+              <option value="Contreur">Contreur</option>
+              <option value="Brawler">Brawler</option>
+            </select>
+          </label>
+        </div>
+
+        <details class="hint">
+          <summary>Stats de départ</summary>
+          <p>Les stats initiales varient selon le style choisi. Vous pourrez les améliorer à l’entraînement.</p>
+        </details>
+
+        <div class="actions">
+          <button type="submit" class="primary">Commencer la carrière</button>
+          <button type="button" id="loadBtn" class="ghost">Charger une sauvegarde</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Carrière -->
+    <section id="carriere" class="panel" role="tabpanel" aria-hidden="true">
+      <h2>Tableau de bord</h2>
+      <div id="summary" class="grid cards"></div>
+
+      <div class="actions">
+        <button id="saveBtn" class="secondary">Sauvegarder</button>
+        <button id="resetBtn" class="danger">Réinitialiser</button>
+      </div>
+
+      <div class="timeline">
+        <h3>Journal de carrière</h3>
+        <ul id="careerLog" class="log"></ul>
+      </div>
+    </section>
+
+    <!-- Entraînement -->
+    <section id="entrainement" class="panel" role="tabpanel" aria-hidden="true">
+      <h2>Entraînez-vous</h2>
+      <p>Chaque session consomme de l’énergie et du temps, et peut nécessiter un budget. Reposez-vous si nécessaire.</p>
+      <div class="grid cards">
+        <div class="card">
+          <h3>Puissance</h3>
+          <p>Augmente la probabilité de KO.</p>
+          <button data-train="power" class="primary">Musculation (−10 Énergie, −$200)</button>
+        </div>
+        <div class="card">
+          <h3>Vitesse</h3>
+          <p>Augmente le volume et la précision.</p>
+          <button data-train="speed" class="primary">Sprint (−10 Énergie, −$200)</button>
+        </div>
+        <div class="card">
+          <h3>Endurance</h3>
+          <p>Réduit la fatigue en fin de combat.</p>
+          <button data-train="stamina" class="primary">Cardio (−10 Énergie, −$200)</button>
+        </div>
+        <div class="card">
+          <h3>Défense</h3>
+          <p>Réduit les coups encaissés.</p>
+          <button data-train="defense" class="primary">Technique défensive (−10 Énergie, −$200)</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="restBtn" class="secondary">Se reposer (+25 Énergie, +10 Santé)</button>
+        <button id="coachBtn" class="ghost">Engager un coach (−$1 500, boost temporaire)</button>
+      </div>
+    </section>
+
+    <!-- Sponsors -->
+    <section id="sponsors" class="panel" role="tabpanel" aria-hidden="true">
+      <h2>Sponsors & Contrats</h2>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Contrat actif</h3>
+          <div id="activeContractBox">Aucun contrat en cours.</div>
+          <div class="actions">
+            <button id="cancelContractBtn" class="danger" disabled>Résilier (buyout)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Offres disponibles</h3>
+          <div id="offersList" class="grid cards"></div>
+          <div class="actions">
+            <button id="refreshOffersBtn" class="secondary">Rafraîchir les offres</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Combat -->
+    <section id="combat" class="panel" role="tabpanel" aria-hidden="true">
+      <h2>Organisation & Combat</h2>
+      <div class="matchmaking card">
+        <button id="genOpponentBtn" class="secondary">Proposer un adversaire</button>
+        <div id="opponentCard"></div>
+        <div class="actions">
+          <button id="startFightBtn" class="primary" disabled>Signer le combat</button>
+        </div>
+      </div>
+
+      <div id="fightArea" class="card" hidden>
+        <h3>Combat en cours</h3>
+        <div id="fightMeta"></div>
+        <div id="fightLog" class="log"></div>
+        <div id="fightResult" class="result"></div>
+      </div>
+    </section>
+
+    <!-- Classements -->
+    <section id="classements" class="panel" role="tabpanel" aria-hidden="true">
+      <h2>Classements & Palmarès</h2>
+      <div class="grid">
+        <div>
+          <h3>Classement mondial</h3>
+          <ol id="rankingList"></ol>
+        </div>
+        <div>
+          <h3>Hall of Fame</h3>
+          <ul id="hofList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>© <span id="year"></span> Carrière de Boxe — Jeu de simulation sans serveur. Sauvegarde locale.</small>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
